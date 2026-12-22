@@ -5,12 +5,10 @@ import { AboutExperiencesSection } from "@/components/AboutExperiencesSection";
 import { FleetSection } from "@/components/FleetSection";
 import { FooterCta } from "@/components/FooterCta";
 import { HeroSection } from "@/components/HeroSection";
-import { LombokMapSection } from "@/components/LombokMapSection";
 import { MetricsStrip } from "@/components/MetricsStrip";
 import { MobileActionDock } from "@/components/MobileActionDock";
 import { Navbar } from "@/components/Navbar";
 import { PopularToursSection } from "@/components/PopularToursSection";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { TourDetailModal } from "@/components/TourDetailModal";
 import { TripBuilderModal } from "@/components/TripBuilderModal";
 import { LocaleProvider } from "@/context/LocaleContext";
@@ -27,7 +25,7 @@ interface LandingPageClientProps {
   vehicles: FleetVehicle[];
   breakdown: ExperienceBreakdownItem[];
   metrics: SiteMetric[];
-  testimonials: TestimonialItem[];
+  testimonials?: TestimonialItem[];
 }
 
 export function LandingPageClient({
@@ -35,7 +33,6 @@ export function LandingPageClient({
   vehicles,
   breakdown,
   metrics,
-  testimonials,
 }: LandingPageClientProps) {
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [tripBuilderOpen, setTripBuilderOpen] = useState(false);
@@ -53,28 +50,17 @@ export function LandingPageClient({
     <LocaleProvider>
       <Navbar />
       <main>
-        <HeroSection
-          tours={tours}
-          onSelectTour={(tour) => setSelectedTour(tour)}
-          onOpenTripBuilder={() => openTripBuilder()}
-        />
+        <HeroSection onOpenTripBuilder={() => openTripBuilder()} />
         <PopularToursSection
           tours={tours}
           onSelectTour={(tour) => setSelectedTour(tour)}
           onOpenTripBuilder={() => openTripBuilder()}
         />
-        <LombokMapSection
-          tours={tours}
-          onSelectTour={(tour) => setSelectedTour(tour)}
-          onOpenTripBuilder={(destinations) => openTripBuilder(destinations)}
-        />
         <AboutExperiencesSection
           breakdown={breakdown}
-          tours={tours}
-          onOpenTripBuilder={(destinations) => openTripBuilder(destinations)}
+          onOpenTripBuilder={() => openTripBuilder()}
         />
         <FleetSection vehicles={vehicles} />
-        <TestimonialsSection testimonials={testimonials} />
         <MetricsStrip metrics={metrics} />
       </main>
       <FooterCta />

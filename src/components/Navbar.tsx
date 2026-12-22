@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, MessageCircle, X } from "lucide-react";
-import { InteractiveHoverLink } from "@/components/ui/interactive-hover-button";
+import { ArrowRight, Menu, MessageCircle, X } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { SITE_CONFIG } from "@/lib/config";
 import { buildGeneralInquiryUrl } from "@/lib/whatsapp";
 
-type SectionId = "home" | "tours" | "map" | "experiences" | "fleet" | "contact";
+type SectionId = "home" | "tours" | "experiences" | "fleet" | "contact";
 
 export function Navbar() {
   const { locale, setLocale, t } = useLocale();
@@ -20,8 +19,7 @@ export function Navbar() {
   const navItems: { id: SectionId; label: string; badge?: string }[] = [
     { id: "home", label: t.nav.home },
     { id: "tours", label: t.nav.tours, badge: t.nav.toursBadge },
-    { id: "map", label: t.nav.map },
-    { id: "experiences", label: t.nav.experiences },
+    { id: "experiences", label: locale === "id" ? "Tentang" : "About" },
     { id: "fleet", label: t.nav.fleet },
     { id: "contact", label: t.nav.contact },
   ];
@@ -31,7 +29,7 @@ export function Navbar() {
       const y = window.scrollY;
       setScrolled(y > 48);
 
-      const sections: SectionId[] = ["home", "tours", "map", "experiences", "fleet", "contact"];
+      const sections: SectionId[] = ["home", "tours", "experiences", "fleet", "contact"];
       const offset = y + window.innerHeight * 0.35;
 
       let current: SectionId = "home";
@@ -144,9 +142,8 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Right Side: Language Switcher (ID | EN) + WhatsApp CTA (Mobile-first responsive) */}
+        {/* Right Side: Language Switcher (ID | EN) + WhatsApp CTA */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Sleek Pill Language Switcher */}
           <div
             role="group"
             aria-label="Language switcher"
@@ -189,42 +186,30 @@ export function Navbar() {
             })}
           </div>
 
-          {/* Mobile: Original Clean Pill with WhatsApp Logo + "WhatsApp" Text */}
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t.nav.waCta}
-            className={`inline-flex sm:hidden items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[11px] font-semibold tracking-wide transition-colors ${
+            className={`group inline-flex items-center gap-1.5 sm:gap-2 rounded-full pl-1.5 pr-3 sm:pl-2 sm:pr-4 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold tracking-wide transition-all duration-300 ${
               scrolled
-                ? "bg-navy text-white shadow-xs"
-                : "bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-md"
+                ? "bg-navy text-white hover:bg-slate-800 shadow-sm hover:-translate-y-0.5"
+                : "bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-md hover:bg-white hover:text-navy"
             }`}
           >
             <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full ${
+              className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
                 scrolled
-                  ? "bg-emerald-500/20 text-emerald-400"
-                  : "border border-white/50 text-white"
+                  ? "bg-emerald-500/20 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white"
+                  : "border border-white/50 text-white group-hover:border-navy/20 group-hover:bg-navy group-hover:text-white"
               }`}
             >
               <MessageCircle className="h-3.5 w-3.5" />
             </span>
             <span>{t.nav.waCta}</span>
+            <ArrowRight className="hidden sm:inline h-3.5 w-3.5 opacity-75 transition-transform duration-200 group-hover:translate-x-0.5" />
           </a>
 
-          {/* Desktop: Interactive Dot-Expand Hover CTA with Full "WhatsApp" Label */}
-          <InteractiveHoverLink
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t.nav.waCta}
-            text={t.nav.waCta}
-            tone={scrolled ? "scrolled" : "hero"}
-            className="hidden sm:inline-flex"
-          />
-
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}

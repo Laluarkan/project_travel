@@ -1,174 +1,184 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Compass, MapPin, MousePointerClick } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { HoverDriveReveal } from "@/components/ui/hero-section-3";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { Plus, Route } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
-import type { ExperienceBreakdownItem, TourPackage } from "@/types/travel";
+import type { ExperienceBreakdownItem } from "@/types/travel";
 
 interface AboutExperiencesSectionProps {
   breakdown: ExperienceBreakdownItem[];
-  tours: TourPackage[];
-  onOpenTripBuilder: (destinations?: string[]) => void;
+  onOpenTripBuilder: () => void;
 }
 
 export function AboutExperiencesSection({
   breakdown,
-  tours,
   onOpenTripBuilder,
 }: AboutExperiencesSectionProps) {
   const { locale, t } = useLocale();
-  const [pickedDestinations, setPickedDestinations] = useState<string[]>([]);
-
-  const togglePick = (label: string) => {
-    setPickedDestinations((prev) =>
-      prev.includes(label) ? prev.filter((item) => item !== label) : [...prev, label],
-    );
-  };
-
-  const initialContent = (
-    <div className="flex flex-col items-center">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-slate-600 uppercase shadow-xs ring-1 ring-slate-200/70 sm:px-4 sm:py-1.5 sm:text-[11px]">
-        <Compass className="h-3.5 w-3.5 text-accent" />
-        <span>{t.aboutSection.eyebrow}</span>
-      </span>
-
-      <h2 className="mt-3.5 text-2xl leading-[1.12] font-semibold tracking-tight text-navy sm:mt-4 sm:text-4xl lg:text-[2.65rem]">
-        {locale === "id" ? (
-          <>
-            <span>Mau Tentukan </span>
-            <span className="font-editorial font-normal text-slate-800">Rute Sendiri?</span>
-          </>
-        ) : (
-          <>
-            <span>Want to Pick </span>
-            <span className="font-editorial font-normal text-slate-800">Your Own Route?</span>
-          </>
-        )}
-      </h2>
-
-      <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-slate-600 sm:mt-3 sm:text-sm">
-        {t.aboutSection.statement}
-      </p>
-
-      {/* Compact Curated Coverage Pills */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-5">
-        {breakdown.map((item) => (
-          <div
-            key={item.id}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/80 sm:px-3.5 sm:py-1.5 sm:text-xs"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <span>{item.label[locale]}</span>
-            <span className="font-semibold tabular-nums text-navy">{item.count}+</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  const hoverHint = (
-    <div className="inline-flex items-center gap-2 rounded-full bg-navy/5 px-3.5 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-navy/10">
-      <MousePointerClick className="h-3.5 w-3.5 text-accent" />
-      <span>
-        {locale === "id"
-          ? "Arahkan kursor ke sini untuk pilih destinasi"
-          : "Hover here to pick your destinations"}
-      </span>
-      <ArrowRight className="h-3.5 w-3.5 text-navy" />
-    </div>
-  );
-
-  const revealedContent = (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="flex flex-col items-center"
-    >
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-periwinkle uppercase ring-1 ring-white/15 sm:px-4 sm:py-1.5 sm:text-[11px]">
-        <MapPin className="h-3.5 w-3.5" />
-        <span>{locale === "id" ? "PILIH TUJUAN ANDA" : "PICK YOUR STOPS"}</span>
-      </span>
-
-      <h2 className="mt-3.5 text-2xl leading-[1.12] font-semibold tracking-tight text-white sm:mt-4 sm:text-4xl lg:text-[2.65rem]">
-        {locale === "id" ? (
-          <>
-            <span>Pilih Tempat Wisata </span>
-            <span className="font-editorial font-normal text-periwinkle">yang Anda Mau</span>
-          </>
-        ) : (
-          <>
-            <span>Select Places </span>
-            <span className="font-editorial font-normal text-periwinkle">You Want to Visit</span>
-          </>
-        )}
-      </h2>
-
-      <p className="mt-2 max-w-lg text-xs leading-relaxed text-white/75 sm:text-sm">
-        {locale === "id"
-          ? "Klik tujuan di bawah, lalu lanjut isi tanggal dan jumlah orang."
-          : "Click your preferred stops below, then enter your date and group size."}
-      </p>
-
-      {/* Compact Single-Row Destination Chips */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:mt-5 sm:gap-2">
-        {tours.map((tour) => {
-          const label = tour.title[locale];
-          const selected = pickedDestinations.includes(label);
-          return (
-            <button
-              key={tour.id}
-              type="button"
-              onClick={() => togglePick(label)}
-              aria-pressed={selected}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
-                selected
-                  ? "bg-white text-navy shadow-md ring-2 ring-periwinkle"
-                  : "bg-white/10 text-white/90 ring-1 ring-white/20 hover:bg-white/20"
-              }`}
-            >
-              {selected && <Check className="h-3.5 w-3.5 text-accent" />}
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Primary Destination Selection CTA */}
-      <div className="mt-5 sm:mt-6">
-        <Button
-          size="lg"
-          onClick={() => onOpenTripBuilder(pickedDestinations)}
-          className="h-11 bg-white px-6 text-xs font-semibold text-navy shadow-[0_12px_30px_rgba(0,0,0,0.3)] hover:bg-slate-100 sm:px-8 sm:text-sm"
-        >
-          <span>
-            {locale === "id"
-              ? pickedDestinations.length > 0
-                ? `Lanjut Atur Trip (${pickedDestinations.length} Dipilih)`
-                : "Lanjut Atur Trip"
-              : pickedDestinations.length > 0
-                ? `Continue Trip Plan (${pickedDestinations.length})`
-                : "Continue Trip Plan"}
-          </span>
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
+  const [allInclusive, setAllInclusive] = useState(true);
 
   return (
-    <section id="experiences" className="scroll-mt-24 bg-white py-10 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <HoverDriveReveal
-          vehicleImageUrl="/images/car-top-view.png"
-          vehicleImageAlt="Top-down view of Lombok Trails private car driving from left to right"
-          driveDuration={2.2}
-          initialContent={initialContent}
-          revealedContent={revealedContent}
-          hoverHint={hoverHint}
-          mobileTriggerLabel={locale === "id" ? "Pilih Destinasi" : "Pick Destinations"}
-          resetLabel={locale === "id" ? "Kembali" : "Back"}
-        />
+    <section id="experiences" className="scroll-mt-24 bg-white py-14 sm:py-24 lg:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Top Editorial Split Header (Original Template Design) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.6 }}
+          className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12 lg:items-start"
+        >
+          <div className="lg:col-span-5">
+            <span className="inline-block rounded-full bg-surface px-4 py-2 text-[10px] font-semibold tracking-[0.16em] text-slate-600 uppercase sm:px-6 sm:py-2.5 sm:text-[11px]">
+              {t.aboutSection.eyebrow}
+            </span>
+          </div>
+          <div className="lg:col-span-7">
+            <p className="text-xl font-medium tracking-tight text-slate-900 leading-[1.35] sm:text-2xl lg:text-[1.75rem] lg:leading-[1.32]">
+              {t.aboutSection.statement}
+            </p>
+          </div>
+        </motion.div>
+
+        {/* 3-Column Editorial Bento Grid */}
+        <div className="mt-9 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-5 md:grid-cols-3">
+          {/* Card 1: Dark Navy Tailor-Made Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55 }}
+            className="flex min-h-[290px] flex-col justify-between rounded-[24px] bg-navy p-5 text-white shadow-[0_18px_45px_rgba(11,17,32,0.12)] sm:min-h-[390px] sm:rounded-[28px] sm:p-7"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white sm:h-10 sm:w-10">
+                <Route className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allInclusive}
+                onClick={() => setAllInclusive((prev) => !prev)}
+                className="flex cursor-pointer items-center gap-2 text-xs font-medium text-white/80 transition-colors hover:text-white"
+              >
+                <span>
+                  {allInclusive
+                    ? t.aboutSection.leftToggleLabel
+                    : locale === "id"
+                      ? "rute fleksibel"
+                      : "custom route"}
+                </span>
+                <span
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
+                    allInclusive ? "bg-accent" : "bg-white/25"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                      allInclusive ? "translate-x-5.5" : "translate-x-1"
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+
+            <p className="my-6 text-base leading-relaxed text-white/80 sm:my-8 sm:text-lg lg:text-[1.22rem]">
+              <span>{t.aboutSection.leftCopyStart}</span>
+              <strong className="font-semibold text-white">{t.aboutSection.leftCopyBold}</strong>
+            </p>
+
+            <button
+              type="button"
+              onClick={onOpenTripBuilder}
+              className="w-full cursor-pointer rounded-2xl bg-white/[0.08] py-3.5 text-sm font-medium text-white ring-1 ring-white/10 transition-all duration-200 hover:bg-white/[0.15] active:scale-[0.98] sm:py-4"
+            >
+              {t.aboutSection.leftButton}
+            </button>
+          </motion.div>
+
+          {/* Card 2: Center Local Guide Portrait with Frosted Glass Pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="relative aspect-[4/4.2] overflow-hidden rounded-[24px] bg-slate-200 sm:aspect-auto sm:min-h-[390px] sm:rounded-[28px]"
+          >
+            <Image
+              src="/images/guide-lombok.jpg"
+              alt="Local Lombok guide smiling on Sembalun highland trail"
+              fill
+              sizes="(max-width: 768px) 100vw, 33vw"
+              className="object-cover object-top transition-transform duration-700 hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-900/25 to-transparent" />
+
+            <div className="relative z-10 p-4 sm:p-5">
+              <button
+                type="button"
+                onClick={onOpenTripBuilder}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white/25 px-5 py-3.5 text-sm font-medium text-white ring-1 ring-white/40 backdrop-blur-md transition-colors hover:bg-white/35 active:scale-[0.99] sm:py-4"
+              >
+                <span>{t.aboutSection.centerPill}</span>
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Card 3: Light Surface Stats & Dot-Matrix Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55, delay: 0.16 }}
+            className="flex min-h-[300px] flex-col justify-between rounded-[24px] bg-surface p-5 text-slate-900 sm:min-h-[390px] sm:rounded-[28px] sm:p-7"
+          >
+            <div>
+              <div className="text-4xl font-semibold tracking-tight text-navy sm:text-5xl lg:text-[3.5rem] leading-none">
+                {t.aboutSection.rightBigNumber}
+              </div>
+              <div className="mt-2 text-sm font-medium text-slate-800">
+                {t.aboutSection.rightTitle}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500 sm:mt-4 sm:text-sm">
+                {t.aboutSection.rightSubtitle}
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-3.5 sm:mt-8 sm:space-y-4">
+              {breakdown.map((row, rowIdx) => (
+                <div key={row.id} className="flex items-center justify-between gap-2 sm:gap-3">
+                  <span className="w-24 shrink-0 text-[11px] font-medium text-slate-700 sm:w-28 sm:text-xs">
+                    {row.label[locale]}
+                  </span>
+
+                  <div className="flex flex-1 items-center gap-1 sm:gap-1.5">
+                    {Array.from({ length: row.dots }).map((_, dotIdx) => (
+                      <motion.span
+                        key={dotIdx}
+                        initial={{ opacity: 0, scale: 0.4 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true, amount: 0.5 }}
+                        transition={{
+                          duration: 0.25,
+                          delay: rowIdx * 0.1 + dotIdx * 0.025,
+                        }}
+                        className="h-1.5 w-1.5 rounded-full bg-accent sm:h-2 sm:w-2"
+                      />
+                    ))}
+                  </div>
+
+                  <span className="w-6 text-right text-xs font-semibold tabular-nums text-slate-500 sm:w-7">
+                    {row.count}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

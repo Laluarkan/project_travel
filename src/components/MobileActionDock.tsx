@@ -16,7 +16,7 @@ export function MobileActionDock({ onOpenTripBuilder }: MobileActionDockProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > window.innerHeight * 1.35);
+      setVisible(window.scrollY > window.innerHeight * 0.55);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

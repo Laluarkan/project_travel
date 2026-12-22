@@ -1,17 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Compass,
-  Droplets,
-  Mountain,
-  Palmtree,
-  Waves,
-} from "lucide-react";
-import { TravelCard } from "@/components/ui/card-7";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLocale } from "@/context/LocaleContext";
 import { formatPrice } from "@/lib/whatsapp";
 import type { TourPackage } from "@/types/travel";
@@ -22,30 +14,13 @@ interface PopularToursSectionProps {
   onOpenTripBuilder: () => void;
 }
 
-function getTourIcon(tourId: string) {
-  switch (tourId) {
-    case "tour-rinjani":
-      return <Mountain className="h-5 w-5 text-white/90" />;
-    case "tour-gili":
-      return <Waves className="h-5 w-5 text-white/90" />;
-    case "tour-mandalika":
-      return <Compass className="h-5 w-5 text-white/90" />;
-    case "tour-pink-beach":
-      return <Palmtree className="h-5 w-5 text-white/90" />;
-    case "tour-senaru":
-      return <Droplets className="h-5 w-5 text-white/90" />;
-    default:
-      return <Compass className="h-5 w-5 text-white/90" />;
-  }
-}
-
 export function PopularToursSection({
   tours,
   onSelectTour,
   onOpenTripBuilder,
 }: PopularToursSectionProps) {
   const { locale, t } = useLocale();
-  const [activeIndex, setActiveIndex] = useState(2); // Center card (Mandalika) initially
+  const [activeIndex, setActiveIndex] = useState(2);
   const mobileRailRef = useRef<HTMLDivElement | null>(null);
 
   const total = tours.length;
@@ -100,12 +75,9 @@ export function PopularToursSection({
     return diff;
   };
 
-  const overviewLabel = locale === "id" ? "RINGKASAN" : "OVERVIEW";
-
   return (
     <section id="tours" className="relative scroll-mt-24 overflow-hidden bg-white py-14 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* Header — Mobile-First Typography Scale */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -125,40 +97,62 @@ export function PopularToursSection({
           </h2>
         </motion.div>
 
-        {/* Mobile-First Native Horizontal Swipe Carousel using TravelCard */}
+        {/* Mobile Native Horizontal Swipe Carousel */}
         <div className="mt-8 md:hidden">
           <div
             ref={mobileRailRef}
             onScroll={handleMobileScroll}
-            className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 pb-4"
+            className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 pb-3"
           >
             {tours.map((tour) => (
-              <div
+              <article
                 key={tour.id}
-                className="w-[84vw] max-w-[340px] shrink-0 snap-center"
+                className="relative h-[430px] w-[82vw] max-w-[330px] shrink-0 snap-center overflow-hidden rounded-[24px] shadow-[0_18px_40px_rgba(11,17,32,0.16)]"
               >
-                <TravelCard
-                  imageUrl={tour.image}
-                  imageAlt={`${tour.title[locale]} - ${tour.region[locale]}, Lombok`}
-                  logo={getTourIcon(tour.id)}
-                  badge={tour.duration[locale]}
-                  title={tour.title[locale]}
-                  location={`${tour.region[locale]}, Lombok`}
-                  overview={tour.shortDescription[locale]}
-                  overviewLabel={overviewLabel}
-                  priceDisplay={formatPrice(tour.price, locale)}
-                  pricePeriod={`${tour.duration[locale]} · ${tour.priceUnit[locale]}`}
-                  ctaLabel={t.toursSection.exploreBtn}
-                  onBookNow={() => onSelectTour(tour)}
-                  aria-label={`Travel card for ${tour.title[locale]}`}
-                  className="h-[460px] max-w-none"
+                <Image
+                  src={tour.image}
+                  alt={`${tour.title[locale]} - ${tour.region[locale]}, Lombok`}
+                  fill
+                  sizes="82vw"
+                  className="object-cover"
                 />
-              </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/35 to-transparent"
+                />
+                <div className="relative z-10 flex h-full flex-col justify-end p-5">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <h3 className="text-xl font-semibold tracking-tight text-white">
+                      {tour.title[locale]}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-navy/90 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                      {formatPrice(tour.price, locale)}
+                    </span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/85">
+                    {tour.shortDescription[locale]}
+                  </p>
+                  <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                      {tour.region[locale]}
+                    </span>
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                      {tour.duration[locale]}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTour(tour)}
+                    className="mt-4 w-full cursor-pointer rounded-2xl bg-white py-3.5 text-sm font-semibold text-navy shadow-sm active:scale-[0.98]"
+                  >
+                    {t.toursSection.exploreBtn}
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
 
-          {/* Mobile Swipe Dot Indicators */}
-          <div className="mt-3 flex items-center justify-center gap-2">
+          <div className="mt-4 flex items-center justify-center gap-2">
             {tours.map((tour, idx) => {
               const active = idx === activeIndex;
               return (
@@ -179,9 +173,9 @@ export function PopularToursSection({
           </div>
         </div>
 
-        {/* Desktop 3D Perspective Fanned Carousel using TravelCard */}
+        {/* Desktop 3D Perspective Fanned Carousel (Original Template Design) */}
         <div
-          className="relative mt-14 hidden h-[540px] w-full items-center justify-center md:flex"
+          className="relative mt-14 hidden h-[520px] w-full items-center justify-center md:flex"
           style={{ perspective: "1400px" }}
         >
           {tours.map((tour, index) => {
@@ -189,7 +183,7 @@ export function PopularToursSection({
             const absOffset = Math.abs(offset);
             const isCenter = offset === 0;
 
-            const translateX = offset * 260;
+            const translateX = offset * 255;
             const scale = isCenter ? 1 : absOffset === 1 ? 0.89 : 0.78;
             const rotateY = offset * -11;
             const translateY = isCenter ? 0 : absOffset === 1 ? 8 : 16;
@@ -197,7 +191,7 @@ export function PopularToursSection({
             const opacity = absOffset > 2 ? 0 : 1;
 
             return (
-              <motion.div
+              <motion.article
                 key={tour.id}
                 onClick={() => {
                   if (!isCenter) setActiveIndex(index);
@@ -218,35 +212,64 @@ export function PopularToursSection({
                 style={{
                   transformStyle: "preserve-3d",
                 }}
-                className={`absolute w-[345px] lg:w-[375px] select-none ${
-                  isCenter ? "cursor-default" : "cursor-pointer"
+                className={`absolute h-[485px] w-[340px] overflow-hidden rounded-[26px] select-none lg:w-[370px] ${
+                  isCenter
+                    ? "cursor-default shadow-[0_28px_60px_rgba(11,17,32,0.22)] ring-1 ring-black/5"
+                    : "cursor-pointer shadow-[0_18px_40px_rgba(11,17,32,0.14)]"
                 }`}
               >
-                <TravelCard
-                  imageUrl={tour.image}
-                  imageAlt={`${tour.title[locale]} - ${tour.region[locale]}, Lombok`}
-                  logo={getTourIcon(tour.id)}
-                  badge={tour.duration[locale]}
-                  title={tour.title[locale]}
-                  location={`${tour.region[locale]}, Lombok`}
-                  overview={tour.shortDescription[locale]}
-                  overviewLabel={overviewLabel}
-                  priceDisplay={formatPrice(tour.price, locale)}
-                  pricePeriod={`${tour.duration[locale]} · ${tour.priceUnit[locale]}`}
-                  ctaLabel={t.toursSection.exploreBtn}
-                  onBookNow={() => {
-                    if (!isCenter) {
-                      setActiveIndex(index);
-                    } else {
-                      onSelectTour(tour);
-                    }
-                  }}
-                  aria-label={`Travel card for ${tour.title[locale]}`}
-                  className={`h-[495px] max-w-none ${
-                    isCenter ? "ring-1 ring-white/25" : "md:hover:translate-y-0"
-                  }`}
+                <Image
+                  src={tour.image}
+                  alt={`${tour.title[locale]} - ${tour.region[locale]}, Lombok`}
+                  fill
+                  sizes="(max-width: 1024px) 340px, 370px"
+                  className="object-cover transition-transform duration-700 hover:scale-105"
                 />
-              </motion.div>
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent"
+                />
+
+                <div className="relative z-10 flex h-full flex-col justify-end p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-2xl font-semibold tracking-tight text-white">
+                      {tour.title[locale]}
+                    </h3>
+                    <span className="shrink-0 rounded-full bg-navy/90 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                      {formatPrice(tour.price, locale)}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/85 sm:text-sm">
+                    {tour.shortDescription[locale]}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                      {tour.region[locale]}
+                    </span>
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                      {tour.duration[locale]}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isCenter) {
+                        setActiveIndex(index);
+                      } else {
+                        onSelectTour(tour);
+                      }
+                    }}
+                    className="mt-5 w-full cursor-pointer rounded-2xl bg-white py-3.5 text-sm font-semibold text-navy shadow-sm transition-all duration-200 hover:bg-slate-100 active:scale-[0.99]"
+                  >
+                    {t.toursSection.exploreBtn}
+                  </button>
+                </div>
+              </motion.article>
             );
           })}
         </div>
